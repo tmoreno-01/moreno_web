@@ -4980,6 +4980,8 @@ window.addEventListener('resize', () => {
     const MOTION_FOLDER = MOTION_MEDIA_ORIGIN + '/motion/';
     const MOTION_PHONE_FOLDER = MOTION_FOLDER + 'phone/';
     /* Keep lightweight WebP posters with the Pages site; only MP4s live in R2. */
+    const STUDIO_FILMS = new Set(['highercar-web.mp4', 'upresunderground-web.mp4']);
+    const STUDIO_FILM_FOLDER = 'https://lifeafterlogic.com/media/experiments/';
     const MOTION_POSTER_FOLDER = '/artwork/digital/motion/posters/';
 
     /* R2-backed motion file list. Add any future MP4 filename here after
@@ -5518,7 +5520,8 @@ window.addEventListener('resize', () => {
     function motionFileURL(filename) {
         /* Encode each filename safely. MP4s are served from the R2 custom
            domain; the browser can still use normal HTTP range requests. */
-        return MOTION_FOLDER + String(filename)
+        const folder = STUDIO_FILMS.has(filename) ? STUDIO_FILM_FOLDER : MOTION_FOLDER;
+        return folder + String(filename)
             .split('/')
             .map((part) => encodeURIComponent(part))
             .join('/');
@@ -5527,7 +5530,8 @@ window.addEventListener('resize', () => {
     function motionPhoneFileURL(filename) {
         const mobileName = /^(citydreamer|highercar|highstreet|underground|sidetrack|upresunderground)-web\.mp4$/.test(filename)
             ? filename.replace(/-web\.mp4$/, '-mobile.mp4') : filename;
-        return MOTION_PHONE_FOLDER + String(mobileName)
+        const folder = STUDIO_FILMS.has(filename) ? STUDIO_FILM_FOLDER + 'phone/' : MOTION_PHONE_FOLDER;
+        return folder + String(mobileName)
             .split('/')
             .map((part) => encodeURIComponent(part))
             .join('/');
