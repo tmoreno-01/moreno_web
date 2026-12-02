@@ -4989,9 +4989,6 @@ window.addEventListener('resize', () => {
         'upresunderground-web.mp4',
         'citydreamer-web.mp4',
         'highercar-web.mp4',
-        'highstreet-web.mp4',
-        'underground-web.mp4',
-        'sidetrack-web.mp4',
   'facecollage_01.mp4',
 'moneyman.mp4',
  'facecollage_03.mp4',
@@ -8640,15 +8637,12 @@ window.addEventListener('resize', () => {
     function positionFeaturedMotionCards(items) {
         const row=grid.querySelector(':scope > .living-artworks-row');
         if(!row) return;
-        // The five portraits are interspersed just below snake, around books
+        // Featured motion studies are interspersed just below snake, around books
         // and squares. Every old MP4 joins the same grid, filling leftover holes.
         const places = [
             ['upresunderground-web.mp4', snakeKind],
             ['citydreamer-web.mp4', 20],
-            ['highercar-web.mp4', 'citydreamer-web.mp4'],
-            ['highstreet-web.mp4', 13],
-            ['underground-web.mp4', 'highstreet-web.mp4'],
-            ['sidetrack-web.mp4', 12]
+            ['highercar-web.mp4', 'citydreamer-web.mp4']
         ];
         const findCard = name => Array.from(row.querySelectorAll('.motion-item'))
             .find(el => MOTION_FILES[Number(el.dataset.motionIndex)] === name);
