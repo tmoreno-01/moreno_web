@@ -4,7 +4,7 @@ const shortDate=new Intl.DateTimeFormat('en-GB',{day:'2-digit',month:'short',tim
 
 const topics=[
     ['data','DATA CENTRES',/\bdata cent(?:re|er)s?\b/i],
-    ['ai','AI OVERSIGHT',/\b(?:artificial intelligence|AI safeguards|AI models?|ChatGPT|AI companies)\b/i],
+    ['ai','AI OVERSIGHT',/\b(?:artificial intelligence|AI safeguards|AI models?|AI companies)\b/i],
     ['gold','GOLD RESERVES',/\b(?:gold reserve|gold bullion|wholesale gold)\b/i],
     ['finance','MARKETS',/\b(?:inflation|interest rates?|stock market|central bank|budget deficit|tariffs?|exchange rate)\b/i],
     ['power','ELECTRICITY',/\b(?:electricity|power grid|renewable energy|energy prices?)\b/i],
