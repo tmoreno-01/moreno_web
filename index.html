@@ -35,6 +35,18 @@
   window.__initialSearch = location.search;
 </script>
 <link rel="stylesheet" href="/styles.css?v=185">
+<style>
+#page-exhibitions {display:flex;flex-direction:column;padding:clamp(112px,16vh,180px) 7vw 130px;box-sizing:border-box}
+#page-exhibitions .shows {margin:auto;width:min(100%,620px);text-align:left;color:var(--text-color);line-height:1.45}
+.shows h1,.shows h2,.shows p {margin:0;font-size:inherit;letter-spacing:normal;text-transform:none}
+.shows h1 {font-size:15px;margin-bottom:24px}
+.shows article {border-top:1px solid color-mix(in srgb,currentColor 22%,transparent);padding:18px 0}
+.shows h2 {font-size:clamp(19px,3vw,25px);font-weight:500;letter-spacing:-.03em}
+.shows a {color:inherit;text-decoration:none}
+.shows a:hover,.shows a:focus-visible {text-decoration:underline;text-underline-offset:4px}
+.shows p {font-size:15px;color:var(--text-muted);margin-top:4px}
+.shows .award {color:inherit;font-weight:bold;margin-top:10px}
+</style>
 </head>
 <body>
 <script>
@@ -130,7 +142,7 @@ window.safeStorageSet = function(key, value) {
             <div class="dropdown-content">
                 <a href="/notes/" id="btn-notes">Notes</a>
                 <a href="/play/" id="btn-paint">Play</a>
-                <a href="/exhibitions/" id="btn-exhibitions" style="display: none;">Exhibitions</a>
+                <a href="/exhibitions/" id="btn-exhibitions">Exhibitions</a>
                 <a href="/press/" id="btn-press" style="display: none;">Press</a>
             </div>
         </div>
@@ -308,10 +320,24 @@ window.safeStorageSet = function(key, value) {
     </div>
 </div>
 
-    <div id="page-exhibitions" class="page-overlay none-page">
-        <div class="overlay-content">
-            <img src="/random/none_horizontal.webp" class="none-desktop" alt="None" loading="lazy">
-            <img src="/random/none_vertical.webp" class="none-mobile" alt="None" loading="lazy">
+    <div id="page-exhibitions" class="page-overlay" role="region" aria-labelledby="shows-title">
+        <div class="shows">
+            <h1 id="shows-title">Selected exhibitions &amp; awards · 2026</h1>
+            <article>
+                <h2><a href="https://www.thesussexcontemporary.co.uk/the-sussex-2026-artworks/p/the-sussex-2026-165-tyrone-moreno-seize-the-lighthouse">The Sussex 2026 — Shelter ↗</a></h2>
+                <p>Sussex Contemporary, BN9 Studio, Newhaven</p>
+                <p><em>Seize the Lighthouse</em></p>
+                <p class="award">Winner, Harvey Lloyd Print Award</p>
+            </article>
+            <article>
+                <h2><a href="https://ommfa.org/projects/london-design-festival-2026.html">THE WAY ↗</a></h2>
+                <p>OMMFA × London Design Festival</p>
+                <p>The Old Waiting Room, Peckham Rye Station, London</p>
+            </article>
+            <article>
+                <h2><a href="https://atelierbrighton.co.uk/pages/atelier-open-2026">Atelier Open ↗</a></h2>
+                <p>Atelier Beside the Sea, Brighton</p>
+            </article>
         </div>
     </div>
 
