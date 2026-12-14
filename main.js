@@ -208,8 +208,8 @@ function setGalleryArtworkMeta({
 
     const canonicalUrl =
         `${SITE_ORIGIN}/gallery/${encodeURIComponent(slug)}/`;
-    const pageTitle =
-        `${title}${year ? ` (${year})` : ''} | Original Artwork by Tyrone Moreno`;
+    const fullArtworkTitle = `${title}${year ? ` (${year})` : ''} | Original Artwork by Tyrone Moreno`;
+    const pageTitle = fullArtworkTitle.length > 60 ? fullArtworkTitle.replace(' | Original Artwork by Tyrone Moreno', ' | Tyrone Moreno') : fullArtworkTitle;
     const metaDescription = galleryArtworkDescription(
         title,
         year,

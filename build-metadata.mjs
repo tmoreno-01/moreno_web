@@ -159,7 +159,8 @@ function parseGalleryItems(documentHtml) {
         );
         const canonical = `${SITE_ORIGIN}/gallery/${encodeURIComponent(slug)}/`;
         const absoluteImage = absoluteUrl(image);
-        const pageTitle = `${title}${year ? ` (${year})` : ''} | Original Artwork by Tyrone Moreno`;
+        const fullArtworkTitle = `${title}${year ? ` (${year})` : ''} | Original Artwork by Tyrone Moreno`;
+    const pageTitle = fullArtworkTitle.length > 60 ? fullArtworkTitle.replace(' | Original Artwork by Tyrone Moreno', ' | Tyrone Moreno') : fullArtworkTitle;
 
         const structuredData = {
             '@context': 'https://schema.org',
