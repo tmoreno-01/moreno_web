@@ -365,7 +365,7 @@ async function generateNavigationPages(){
     }
     for(const [oldSlug,newSlug] of [['paint','play'],['motion','digital'],['sketches','notes']]){
         const target='/'+newSlug+'/';
-        await writeRoute([oldSlug],'<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex, follow"><meta http-equiv="refresh" content="0;url='+target+'"><link rel="canonical" href="'+SITE_ORIGIN+target+'"><title>Redirecting — Tyrone Moreno</title></head><body><script>location.replace('+JSON.stringify(target)+'+location.search+location.hash);</script><a href="'+target+'">Continue</a></body></html>');
+        await writeRoute([oldSlug],'<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex, follow"><meta http-equiv="refresh" content="0;url='+target+'"><link rel="canonical" href="'+SITE_ORIGIN+target+'"><title>Tyrone Moreno</title></head><body><script>location.replace('+JSON.stringify(target)+'+location.search+location.hash);</script><a href="'+target+'">Continue</a></body></html>');
     }
 }
 
