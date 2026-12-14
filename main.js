@@ -80,7 +80,8 @@ function updatePageMeta(
 
     /* Keep the browser title aligned with the current route as well as the
        canonical, Open Graph, Twitter and structured-data metadata. */
-    document.title = pageTitle;
+    // Keep the browser tab brand-only; page-specific SEO metadata remains unique.
+    document.title = 'Tyrone Moreno';
     setMetaContent('meta[name="description"]', description);
     setMetaContent('meta[property="og:type"]', ogType);
     setMetaContent('meta[property="og:url"]', absoluteCanonical);
