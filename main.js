@@ -8,7 +8,8 @@ const STORE_DESCRIPTION = 'Shop signed limited-edition art prints, original artw
 const STORE_CANONICAL = `${SITE_ORIGIN}/store/`;
 const GALLERY_TITLE = 'Original Mixed Media Artworks | Tyrone Moreno';
 const GALLERY_DESCRIPTION = 'Explore original mixed-media artworks by Tyrone Moreno, including painting, collage, sculpture and works on paper, wood, skateboards and found objects.';
-const GALLERY_CANONICAL = `${SITE_ORIGIN}/`;
+const GALLERY_CANONICAL = `${SITE_ORIGIN}/gallery/`;
+const NAV_ROUTE_SEO = {"gallery":{"title":"Original Mixed Media Artworks | Tyrone Moreno","heading":"Original mixed-media artworks by Tyrone Moreno","description":"Explore original mixed-media artworks by Tyrone Moreno, including painting, collage, sculpture and works on paper, wood, skateboards and found objects.","index":true},"about":{"title":"About | Tyrone Moreno","heading":"About Tyrone Moreno","description":"Learn about Tyrone Moreno, a mixed-media artist whose practice embraces mistakes, imperfections and the process of creating across physical and digital media.","index":true},"contact":{"title":"Contact | Tyrone Moreno","heading":"Contact Tyrone Moreno","description":"Contact Tyrone Moreno for artwork enquiries, acquisitions and creative collaborations. Use the enquiry form or email the artist directly.","index":true},"notes":{"title":"Notes | Tyrone Moreno","heading":"Notes by Tyrone Moreno","description":"Explore Tyrone Moreno’s notes, sketches and works on paper: a collection of observations, drawings and ideas from his mixed-media practice.","index":true},"digital":{"title":"Digital Work | Tyrone Moreno","heading":"Digital work by Tyrone Moreno","description":"Explore experimental digital work and moving-image pieces by Tyrone Moreno, alongside his broader practice in painting, collage and mixed media.","index":true},"studies":{"title":"Digital Studies | Tyrone Moreno","heading":"Digital studies by Tyrone Moreno","description":"A collection of experimental digital image studies by Tyrone Moreno, exploring visual ideas and composition.","index":true},"play":{"title":"Play | Tyrone Moreno","heading":"Interactive painting by Tyrone Moreno","description":"An interactive painting space on Tyrone Moreno’s website. Experiment with brushes, colour and composition in your browser.","index":false,"canonical":"/"},"exhibitions":{"title":"Exhibitions | Tyrone Moreno","heading":"Exhibitions","description":"Exhibition archive by Tyrone Moreno.","index":false},"press":{"title":"Press | Tyrone Moreno","heading":"Press","description":"Press archive by Tyrone Moreno.","index":false},"time":{"title":"Time | Tyrone Moreno","heading":"Global screen-time accrual","description":"An interactive work exploring the accumulation of human screen time.","index":false}};
 
 // --- STORE DISPLAY SWITCH ---
 // Change data-display-store="yes" / "no" on the <html> tag in index.html.
@@ -61,7 +62,20 @@ function updatePageMeta(
     canonicalUrl = `${SITE_ORIGIN}/`,
     ogType = 'website'
 ) {
+    const currentKey = location.pathname.replace(/^\/+|\/+$/g,'');
+    const navSeo = NAV_ROUTE_SEO[currentKey];
+    if (navSeo && canonicalUrl === SITE_ORIGIN + '/') {
+        pageTitle = navSeo.title;
+        description = navSeo.description;
+        canonicalUrl = SITE_ORIGIN + (navSeo.canonical || '/' + currentKey + '/');
+    } else if (currentKey === '' && canonicalUrl === SITE_ORIGIN + '/') {
+        pageTitle = DEFAULT_SITE_TITLE;
+    }
     const absoluteCanonical = new URL(canonicalUrl, SITE_ORIGIN).href;
+    const routeHeading = document.getElementById('route-heading');
+    const canonicalKey = new URL(absoluteCanonical).pathname.replace(/^\/+|\/+$/g,'');
+    if (routeHeading) routeHeading.textContent = NAV_ROUTE_SEO[canonicalKey]?.heading || (canonicalKey.startsWith('gallery/') ? pageTitle.split(' | ')[0] + ' — Tyrone Moreno' : navSeo?.heading || 'Tyrone Moreno — Mixed Media Artist and Creator');
+    setMetaContent('meta[name="robots"]', navSeo && !navSeo.index && !navSeo.canonical ? 'noindex, follow' : 'index, follow, max-image-preview:large');
     const absoluteImage = new URL(imageUrl || DEFAULT_SITE_IMAGE, SITE_ORIGIN).href;
 
     /* Keep the browser title aligned with the current route as well as the
@@ -1940,6 +1954,7 @@ function clearNavigation() {
 
 function openAbout() {
     saveLastPage('about');
+    updatePageMeta(NAV_ROUTE_SEO.about.title);
 
     if (pageAbout.classList.contains('visible')) {
         hydrateAboutImages();

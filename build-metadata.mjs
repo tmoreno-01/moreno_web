@@ -17,6 +17,7 @@ function storeEnabledFromHtml(documentHtml) {
 const html = await readFile(INDEX_PATH, 'utf8');
 const mainJs = await readFile(MAIN_JS_PATH, 'utf8');
 const STORE_ENABLED = storeEnabledFromHtml(html);
+const NAV_ROUTE_SEO = {"gallery":{"title":"Original Mixed Media Artworks | Tyrone Moreno","heading":"Original mixed-media artworks by Tyrone Moreno","description":"Explore original mixed-media artworks by Tyrone Moreno, including painting, collage, sculpture and works on paper, wood, skateboards and found objects.","index":true},"about":{"title":"About | Tyrone Moreno","heading":"About Tyrone Moreno","description":"Learn about Tyrone Moreno, a mixed-media artist whose practice embraces mistakes, imperfections and the process of creating across physical and digital media.","index":true},"contact":{"title":"Contact | Tyrone Moreno","heading":"Contact Tyrone Moreno","description":"Contact Tyrone Moreno for artwork enquiries, acquisitions and creative collaborations. Use the enquiry form or email the artist directly.","index":true},"notes":{"title":"Notes | Tyrone Moreno","heading":"Notes by Tyrone Moreno","description":"Explore Tyrone Moreno’s notes, sketches and works on paper: a collection of observations, drawings and ideas from his mixed-media practice.","index":true},"digital":{"title":"Digital Work | Tyrone Moreno","heading":"Digital work by Tyrone Moreno","description":"Explore experimental digital work and moving-image pieces by Tyrone Moreno, alongside his broader practice in painting, collage and mixed media.","index":true},"studies":{"title":"Digital Studies | Tyrone Moreno","heading":"Digital studies by Tyrone Moreno","description":"A collection of experimental digital image studies by Tyrone Moreno, exploring visual ideas and composition.","index":true},"play":{"title":"Play | Tyrone Moreno","heading":"Interactive painting by Tyrone Moreno","description":"An interactive painting space on Tyrone Moreno’s website. Experiment with brushes, colour and composition in your browser.","index":false,"canonical":"/"},"exhibitions":{"title":"Exhibitions | Tyrone Moreno","heading":"Exhibitions","description":"Exhibition archive by Tyrone Moreno.","index":false},"press":{"title":"Press | Tyrone Moreno","heading":"Press","description":"Press archive by Tyrone Moreno.","index":false},"time":{"title":"Time | Tyrone Moreno","heading":"Global screen-time accrual","description":"An interactive work exploring the accumulation of human screen time.","index":false}};
 
 function escapeRegExp(value) {
     return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -180,7 +181,7 @@ function parseGalleryItems(documentHtml) {
         if (year) structuredData.dateCreated = String(year);
         if (specs) structuredData.artMedium = specs;
 
-        items.push({ slug, pageTitle, description, canonical, image: absoluteImage, structuredData });
+        items.push({ slug, pageTitle, title, year, specs, cleanDescription, description, canonical, image: absoluteImage, structuredData });
     }
 
     return items;
@@ -203,7 +204,13 @@ async function generateGalleryPages() {
             ogType: 'article',
             structuredData: item.structuredData
         });
-        await writeRoute(['gallery', item.slug], page);
+        let detail = page.replace(/(<h1\b[^>]*id="route-heading"[^>]*>)[\s\S]*?<\/h1>/, (_, opening) => opening + escapeHtml(item.title + ' — Tyrone Moreno') + '</h1>');
+        detail = detail.replace('<h2 id="lb-title"></h2>', '<h2 id="lb-title">' + escapeHtml(item.title) + '</h2>');
+        detail = detail.replace('<span id="lb-specs"></span>', '<span id="lb-specs">' + escapeHtml(item.specs) + '</span>');
+        detail = detail.replace('<span id="lb-year"></span>', '<span id="lb-year">' + escapeHtml(item.year) + '</span>');
+        detail = detail.replace('<p id="lb-desc"></p>', '<p id="lb-desc">' + escapeHtml(item.cleanDescription || item.description) + '</p>');
+        detail = detail.replace('<img id="lb-img" src="" alt="Artwork">', '<img id="lb-img" src="' + escapeHtml(item.image) + '" alt="' + escapeHtml(item.title + ', artwork by Tyrone Moreno') + '">');
+        await writeRoute(['gallery', item.slug], detail);
     }
     return galleryItems;
 }
@@ -345,9 +352,26 @@ async function generateStorePages() {
     return products.map((product) => product.handle);
 }
 
+
+async function generateNavigationPages(){
+    for(const [slug,item] of Object.entries(NAV_ROUTE_SEO)){
+        const canonical=SITE_ORIGIN+(item.canonical||'/'+slug+'/');
+        const structuredData={'@context':'https://schema.org','@type':'WebPage',name:item.title,description:item.description,url:canonical,isPartOf:{'@type':'WebSite',name:'Tyrone Moreno',url:SITE_ORIGIN+'/'}};
+        let page=injectRouteMetadata(html,{title:item.title,description:item.description,canonical,image:DEFAULT_SITE_IMAGE,ogType:'website',structuredData});
+        page=page.replace(/(<h1\b[^>]*id="route-heading"[^>]*>)[\s\S]*?<\/h1>/,(_,opening)=>opening+escapeHtml(item.heading)+'</h1>');
+        page=setMetaTag(page,'name','robots',item.index||item.canonical?'index, follow, max-image-preview:large':'noindex, follow');
+        await writeRoute([slug],page);
+    }
+    for(const [oldSlug,newSlug] of [['paint','play'],['motion','digital'],['sketches','notes']]){
+        const target='/'+newSlug+'/';
+        await writeRoute([oldSlug],'<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex, follow"><meta http-equiv="refresh" content="0;url='+target+'"><link rel="canonical" href="'+SITE_ORIGIN+target+'"><title>Redirecting — Tyrone Moreno</title></head><body><script>location.replace('+JSON.stringify(target)+'+location.search+location.hash);</script><a href="'+target+'">Continue</a></body></html>');
+    }
+}
+
 async function generateSitemap(galleryItems, storeHandles = []) {
     const entries = [
         { loc: `${SITE_ORIGIN}/` },
+        ...Object.entries(NAV_ROUTE_SEO).filter(([slug,item])=>item.index).map(([slug])=>({loc:SITE_ORIGIN+'/'+slug+'/'})),
         ...galleryItems.map((item) => ({
             loc: item.canonical,
             image: item.image,
@@ -380,6 +404,7 @@ async function generateSitemap(galleryItems, storeHandles = []) {
 }
 
 const galleryItems = await generateGalleryPages();
+await generateNavigationPages();
 let storeHandles = [];
 
 if (process.argv.includes('--gallery-only')) {
