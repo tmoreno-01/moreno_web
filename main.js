@@ -1,14 +1,14 @@
 // --- SEO & META TAG UPDATER ---
 const SITE_ORIGIN = 'https://tyronemoreno.com';
-const DEFAULT_SITE_TITLE = 'Tyrone Moreno';
-const DEFAULT_SITE_DESCRIPTION = 'Tyrone Moreno is a multidisciplinary artist and creator.';
+const DEFAULT_SITE_TITLE = 'Tyrone Moreno | Mixed Media Artist';
+const DEFAULT_SITE_DESCRIPTION = 'Explore mixed-media artworks by Tyrone Moreno, spanning painting, collage, sculpture and experimental digital work.';
 const DEFAULT_SITE_IMAGE = `${SITE_ORIGIN}/random/logo.webp`;
 const STORE_TITLE = 'Art Prints, Original Artworks, Apparel & Objects | Tyrone Moreno';
 const STORE_DESCRIPTION = 'Shop signed limited-edition art prints, original artworks, apparel and objects by Tyrone Moreno, with certificates of authenticity and worldwide delivery.';
 const STORE_CANONICAL = `${SITE_ORIGIN}/store/`;
 const GALLERY_TITLE = 'Original Mixed Media Artworks | Tyrone Moreno';
 const GALLERY_DESCRIPTION = 'Explore original mixed-media artworks by Tyrone Moreno, including painting, collage, sculpture and works on paper, wood, skateboards and found objects.';
-const GALLERY_CANONICAL = `${SITE_ORIGIN}/gallery/`;
+const GALLERY_CANONICAL = `${SITE_ORIGIN}/`;
 
 // --- STORE DISPLAY SWITCH ---
 // Change data-display-store="yes" / "no" on the <html> tag in index.html.
@@ -66,7 +66,7 @@ function updatePageMeta(
 
     /* Keep the browser title aligned with the current route as well as the
        canonical, Open Graph, Twitter and structured-data metadata. */
-    document.title = DEFAULT_SITE_TITLE;
+    document.title = pageTitle;
     setMetaContent('meta[name="description"]', description);
     setMetaContent('meta[property="og:type"]', ogType);
     setMetaContent('meta[property="og:url"]', absoluteCanonical);
@@ -160,7 +160,7 @@ function setArtworkStructuredData({
         creator: {
             '@type': 'Person',
             name: 'Tyrone Moreno',
-            url: `${SITE_ORIGIN}/about/`
+            url: `${SITE_ORIGIN}/`
         },
         copyrightHolder: {
             '@type': 'Person',

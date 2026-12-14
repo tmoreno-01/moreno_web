@@ -6,7 +6,7 @@ const INDEX_PATH = path.join(ROOT, 'index.html');
 const MAIN_JS_PATH = path.join(ROOT, 'main.js');
 const SITE_ORIGIN = 'https://tyronemoreno.com';
 const DEFAULT_SITE_IMAGE = `${SITE_ORIGIN}/random/logo.webp`;
-const DEFAULT_SITE_DESCRIPTION = 'Tyrone Moreno is a multidisciplinary artist and creator.';
+const DEFAULT_SITE_DESCRIPTION = 'Explore mixed-media artworks by Tyrone Moreno, spanning painting, collage, sculpture and experimental digital work.';
 const STORE_DESCRIPTION = 'Shop signed limited-edition art prints, original artworks, apparel and objects by Tyrone Moreno, with certificates of authenticity and worldwide delivery.';
 
 function storeEnabledFromHtml(documentHtml) {
@@ -170,7 +170,7 @@ function parseGalleryItems(documentHtml) {
             creator: {
                 '@type': 'Person',
                 name: 'Tyrone Moreno',
-                url: `${SITE_ORIGIN}/about/`
+                url: `${SITE_ORIGIN}/`
             },
             copyrightHolder: {
                 '@type': 'Person',
@@ -205,7 +205,7 @@ async function generateGalleryPages() {
         });
         await writeRoute(['gallery', item.slug], page);
     }
-    return galleryItems.length;
+    return galleryItems;
 }
 
 function parseShopifyConfig(source) {
@@ -342,19 +342,56 @@ async function generateStorePages() {
         await writeRoute(['store', product.handle], page);
     }
 
-    return products.length;
+    return products.map((product) => product.handle);
 }
 
-const galleryCount = await generateGalleryPages();
-let storeCount = 0;
+async function generateSitemap(galleryItems, storeHandles = []) {
+    const entries = [
+        { loc: `${SITE_ORIGIN}/` },
+        ...galleryItems.map((item) => ({
+            loc: item.canonical,
+            image: item.image,
+            title: item.structuredData?.name || item.pageTitle
+        }))
+    ];
+
+    if (STORE_ENABLED && storeHandles.length) {
+        entries.push({ loc: `${SITE_ORIGIN}/store/` });
+        for (const handle of storeHandles) {
+            entries.push({ loc: `${SITE_ORIGIN}/store/${encodeURIComponent(handle)}/` });
+        }
+    }
+
+    const urlEntries = entries.map((entry) => {
+        const imageXml = entry.image
+            ? `\n    <image:image>\n      <image:loc>${escapeHtml(entry.image)}</image:loc>\n      <image:title>${escapeHtml(entry.title || 'Tyrone Moreno artwork')}</image:title>\n    </image:image>`
+            : '';
+        return `  <url>\n    <loc>${escapeHtml(entry.loc)}</loc>${imageXml}\n  </url>`;
+    }).join('\n');
+
+    const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${urlEntries}\n</urlset>\n`;
+    await writeFile(path.join(ROOT, 'sitemap.xml'), sitemap, 'utf8');
+    await writeFile(
+        path.join(ROOT, 'robots.txt'),
+        `User-agent: *\nAllow: /\n\nSitemap: ${SITE_ORIGIN}/sitemap.xml\n`,
+        'utf8'
+    );
+    return entries.length;
+}
+
+const galleryItems = await generateGalleryPages();
+let storeHandles = [];
 
 if (process.argv.includes('--gallery-only')) {
-    console.log(`Generated ${galleryCount} gallery metadata pages (gallery-only test mode).`);
+    console.log(`Generated ${galleryItems.length} gallery metadata pages (gallery-only test mode).`);
 } else if (!STORE_ENABLED) {
     // Remove any product metadata pages left behind by an earlier store-enabled build.
     await rm(path.join(ROOT, 'store'), { recursive: true, force: true });
-    console.log(`Generated ${galleryCount} gallery pages. Store routes removed/skipped because data-display-store="no".`);
+    console.log(`Generated ${galleryItems.length} gallery pages. Store routes removed/skipped because data-display-store="no".`);
 } else {
-    storeCount = await generateStorePages();
-    console.log(`Generated ${galleryCount} gallery pages and ${storeCount} store product pages with route-specific metadata.`);
+    storeHandles = await generateStorePages();
+    console.log(`Generated ${galleryItems.length} gallery pages and ${storeHandles.length} store product pages with route-specific metadata.`);
 }
+
+const sitemapCount = await generateSitemap(galleryItems, storeHandles);
+console.log(`Generated sitemap.xml with ${sitemapCount} canonical URLs and robots.txt.`);
