@@ -7019,10 +7019,17 @@ window.addEventListener('resize', () => {
                 if (this.nativeLoop) {
                     video.style.setProperty('visibility', active ? 'visible' : 'hidden', 'important');
                     video.style.setProperty('object-fit', 'contain', 'important');
+                    video.style.setProperty('background', 'transparent', 'important');
                     video.style.setProperty('object-position', 'center', 'important');
                     video.style.setProperty('transform', 'none', 'important');
-                    video.style.setProperty('width', '100%', 'important');
-                    video.style.setProperty('height', '100%', 'important');
+                    video.style.setProperty('width', 'auto', 'important');
+                    video.style.setProperty('height', 'auto', 'important');
+                    video.style.setProperty('max-width', '100%', 'important');
+                    video.style.setProperty('max-height', '100%', 'important');
+                    video.style.setProperty('inset', 'auto', 'important');
+                    video.style.setProperty('left', '50%', 'important');
+                    video.style.setProperty('top', '50%', 'important');
+                    video.style.setProperty('transform', 'translate(-50%, -50%)', 'important');
                     video.style.setProperty('opacity', active ? '1' : '0', 'important');
                 }
                 video.classList.toggle('is-active', active);
