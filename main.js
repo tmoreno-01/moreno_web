@@ -1713,7 +1713,7 @@ function layoutStillImagePage(page) {
                Notes retains the simpler full-width phone treatment. */
             isPhone:
                 window.innerWidth <= 768 &&
-                page.id !== 'page-digital-studies',
+                page.id !== 'page-digital-studies' && page.id !== 'page-notes',
             layoutSegment: (segment, closeBoundary) =>
                 layoutStudySegment(
                     segment,
