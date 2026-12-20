@@ -5707,6 +5707,11 @@ window.addEventListener('resize', () => {
         const maxAcceptedHeight = targetHeight * 1.14;
         const maxItems = motionRowMaximumItems();
 
+        // Fetch the first two candidate posters concurrently, retaining the existing row planner.
+        // Limit speculative work to one extra poster and reuse the poster cache.
+        if (start + 1 < total && maxItems > 1) {
+            await Promise.all([preloadMotionPoster(MOTION_FILES[start], priority), preloadMotionPoster(MOTION_FILES[start + 1], priority)]);
+        }
         const rowRatios = [];
         let end = start;
 
@@ -6062,7 +6067,9 @@ window.addEventListener('resize', () => {
         return rect.width>0&&rect.height>0&&Math.min(rect.bottom,clip.bottom,innerHeight)>Math.max(rect.top,clip.top,0)&&Math.min(rect.right,clip.right,innerWidth)>Math.max(rect.left,clip.left,0);
     }
     // IntersectionObserver alone can lag behind fast scrolls and fullscreen moves.
-    document.addEventListener('scroll',scheduleLivingArtwork,{capture:true,passive:true});
+    document.addEventListener('scroll', () => {
+        if (isMotionPageActive() && !document.hidden) scheduleLivingArtwork();
+    }, {capture:true,passive:true});
     function syncLivingArtwork() {
         const showingViewer = viewer.classList.contains('active');
         const available = !document.hidden && isMotionPageActive();
@@ -6073,7 +6080,7 @@ window.addEventListener('resize', () => {
         }
         for (const work of livingWorks) {
             const active = available && (showingViewer ? livingFullscreen === work : work.inViewport && artworkIntersectsViewport(work));
-            const warmBooks = available && !showingViewer && work.kind === 13 && work.nearViewport;
+            const warmBooks = available && !showingViewer && work.kind === 13 && work.nearViewport && receiptPriorityReleased;
             const canLoad = work.kind !== 13 || receiptPriorityReleased || (active && !receipt?.frame.hasAttribute('src'));
             if ((active || warmBooks) && canLoad && !work.frame.hasAttribute('src')) work.frame.src = work.url;
             const expanded = work.kind === 15 && showingViewer && livingFullscreen === work;
