@@ -772,6 +772,7 @@ if (!STORE_ENABLED) {
    // --- NAVIGATION & HOVER LOGIC ---
         const btnGalleryLogo = document.getElementById('btn-gallery-logo');
         const btnPaint = document.getElementById('btn-paint');
+        if (btnPaint) { btnPaint.style.display = 'none'; btnPaint.setAttribute('aria-hidden', 'true'); }
         const btnMotion = document.getElementById('btn-motion');
 const btnDigitalStudies = document.getElementById('btn-digital-studies');
 const btnNotes = document.getElementById('btn-notes');
@@ -6038,8 +6039,8 @@ window.addEventListener('resize', () => {
     let livingWorks = [], livingFullscreen = null;
     const snakeKind = 19;
     const scaffoldKind = 20;
-    const livingTitles = ['Snake', 'Out of Place', 'Till Further Notice', 'Misfiled', 'Unsettled', 'Chromatic Tangle', 'Errata'];
-    const livingKinds = [snakeKind,scaffoldKind,18,13,12,7,8];
+    const livingTitles = ['Out of Place', 'Snake', 'Till Further Notice', 'Misfiled', 'Unsettled', 'Chromatic Tangle', 'Errata'];
+    const livingKinds = [scaffoldKind,snakeKind,18,13,12,7,8];
 
     let livingSyncFrame = 0;
     function syncLivingTheme() {
@@ -8693,8 +8694,8 @@ window.addEventListener('resize', () => {
         // Featured motion studies are interspersed just below snake, around books
         // and squares. Every old MP4 joins the same grid, filling leftover holes.
         const places = [
-            ['upresunderground-web.mp4', snakeKind],
-            ['citydreamer-web.mp4', 20],
+            ['upresunderground-web.mp4', scaffoldKind],
+            ['citydreamer-web.mp4', snakeKind],
             ['highercar-web.mp4', 'citydreamer-web.mp4']
         ];
         const findCard = name => Array.from(row.querySelectorAll('.motion-item'))
