@@ -4982,9 +4982,11 @@ function updateGalleryQuality() {
         const img = item.querySelector('.work-image img');
         if (!img) return;
 
-        // Store the original thumbnail path
+        // Only upgrade actual Gallery thumbnails; individual triptych images already use their correct source.
+        const original = img.dataset.thumbnail || img.dataset.src || img.getAttribute('src') || '';
+        if (!original.includes('/artwork/gallery/work/thumbnails/')) return;
         if (!img.dataset.thumbnail) {
-            img.dataset.thumbnail = img.src;
+            img.dataset.thumbnail = original;
         }
 
         if (isDesktop) {
