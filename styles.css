@@ -3499,3 +3499,10 @@ body.time-mode #ios-brush-selector {
         width:min(96vw,90dvh); height:min(96vw,90dvh);
     }
 }
+
+/* Notes: preserve complete sketchbook artwork and share Studies mobile clusters. */
+#page-notes .works-grid.mode-studies .sketch-item .work-image img { object-fit: contain !important; }
+@media (max-width: 768px) {
+  #page-notes .media-tall-cluster { display: flex !important; align-items: flex-start !important; }
+  #page-notes .media-tall-stack { display: flex !important; flex: 1 1 auto !important; min-width: 0 !important; }
+}
