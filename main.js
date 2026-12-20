@@ -5020,7 +5020,7 @@ window.addEventListener('resize', () => {
     const MOTION_FOLDER = MOTION_MEDIA_ORIGIN + '/motion/';
     const MOTION_PHONE_FOLDER = MOTION_FOLDER + 'phone/';
     /* Keep lightweight WebP posters with the Pages site; only MP4s live in R2. */
-    const STUDIO_FILMS = new Set(['highercar-web.mp4', 'upresunderground-web.mp4']);
+    const STUDIO_FILMS = new Set(['highercar-web.mp4', 'upresunderground-web.mp4', 'citydreamer-web.mp4']);
     const STUDIO_FILM_FOLDER = 'https://lifeafterlogic.com/media/experiments/';
     const MOTION_POSTER_FOLDER = '/artwork/digital/motion/posters/';
 
