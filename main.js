@@ -7254,6 +7254,7 @@ window.addEventListener('resize', () => {
                 try {
                     const standbyPlay = to.play();
                     if (standbyPlay && typeof standbyPlay.then === 'function') await standbyPlay;
+                    await waitForPaintedFrame(to, 180);
                 } catch (_) {
                     this.crossfadeStarting = false;
                     return;
@@ -7309,9 +7310,8 @@ window.addEventListener('resize', () => {
 
             if (this.deferStandbyLoad) {
                 try {
-                    oldVideo.removeAttribute('src');
-                    oldVideo.preload = 'none';
-                    oldVideo.load();
+                    oldVideo.preload = 'auto';
+                    this.prime(oldIndex, generation);
                 } catch (_) {}
             } else {
                 this.prime(oldIndex, generation);
@@ -7352,10 +7352,10 @@ window.addEventListener('resize', () => {
                     if (Number.isFinite(duration) && duration > 0) {
                         const remaining = duration - active.currentTime;
                         const overlap = this.overlapSeconds(active);
-                        if (remaining <= Math.max(0.30, overlap * 4)) {
+                        if (remaining <= Math.max(1.2, overlap * 4)) {
                             this.prime(1 - this.activeIndex, generation);
                         }
-                        if (remaining <= overlap + 0.035) {
+                        if (remaining <= overlap + 0.10) {
                             this.beginCrossfade(generation);
                         }
                         if (active.ended || remaining <= -0.01) {
@@ -7807,7 +7807,7 @@ window.addEventListener('resize', () => {
                         const remaining = active.duration - active.currentTime;
                         const overlap = this.overlapSeconds(active);
 
-                        if (remaining <= Math.max(0.42, overlap + 0.24)) {
+                        if (remaining <= Math.max(1.2, overlap + 0.24)) {
                             const standby = this.ensureStandby();
                             this.prime(standby, generation);
                         }
@@ -7815,7 +7815,7 @@ window.addEventListener('resize', () => {
                         /* Use the same final handoff allowance as fullscreen.
                            Standby preparation still happens earlier above, but
                            the visible crossfade no longer begins prematurely. */
-                        if (remaining <= overlap + 0.035 || active.ended) {
+                        if (remaining <= overlap + 0.10 || active.ended) {
                             this.beginCrossfade(generation);
                         }
                     }
