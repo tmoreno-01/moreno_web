@@ -6872,6 +6872,7 @@ window.addEventListener('resize', () => {
                 this.canvas.setAttribute('aria-hidden', 'true');
                 this.parent.appendChild(this.canvas);
             }
+            this.nativeLoop = options.nativeLoop === true;
             this.canvasOnly = options.canvasOnly === true;
             this.canvasAlpha = options.canvasAlpha === true;
             this.deferStandbyLoad = options.deferStandbyLoad === true;
@@ -7015,6 +7016,10 @@ window.addEventListener('resize', () => {
             this.videos.forEach((video, videoIndex) => {
                 const active = videoIndex === index;
                 video.style.opacity = active ? '1' : '0';
+                if (this.nativeLoop) {
+                    video.style.setProperty('visibility', active ? 'visible' : 'hidden', 'important');
+                    video.style.setProperty('opacity', active ? '1' : '0', 'important');
+                }
                 video.classList.toggle('is-active', active);
             });
         }
@@ -7188,6 +7193,12 @@ window.addEventListener('resize', () => {
             } else {
                 this.showDirectVideo(this.activeIndex);
             }
+            if (this.nativeLoop) {
+                active.loop = true;
+                active.setAttribute('loop', '');
+                this.showDirectVideo(this.activeIndex);
+                return true;
+            }
             this.startRenderLoop(generation);
 
             if (!this.deferStandbyLoad) {
@@ -7202,7 +7213,7 @@ window.addEventListener('resize', () => {
             cancelAnimationFrame(this.rafId);
             this.crossfade = null;
             this.crossfadeStarting = false;
-            this.videos.forEach((video) => video.pause());
+            this.videos.forEach((video) => { video.pause(); if (this.nativeLoop) video.loop = false; });
         }
 
         stop(reset = true) {
@@ -8858,7 +8869,9 @@ window.addEventListener('resize', () => {
     const viewerLooper = new CanvasLoopPlayer(viewerVideos, {
         muted: false,
         onMetadata: fitViewerStage,
-        canvasOnly: true,
+        nativeLoop: true,
+        nativePlaybackSurface: true,
+        canvasOnly: false,
         canvasAlpha: true,
         deferStandbyLoad: true,
         fitMode: 'contain',
@@ -9100,7 +9113,8 @@ window.addEventListener('resize', () => {
                 video.videoWidth &&
                 video.videoHeight &&
                 viewerLooper.drawVideo(video, 1, true)) {
-                viewerLooper.showCanvas();
+                if (viewerLooper.nativeLoop) viewerLooper.showDirectVideo(viewerLooper.activeIndex);
+                else viewerLooper.showCanvas();
                 await waitViewerPaints(3);
 
                 if (session === viewerSession &&
