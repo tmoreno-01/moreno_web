@@ -7025,8 +7025,12 @@ window.addEventListener('resize', () => {
                     video.style.setProperty('background', 'transparent', 'important');
                     video.style.setProperty('object-position', 'center', 'important');
                     video.style.setProperty('transform', 'none', 'important');
-                    video.style.setProperty('width', 'auto', 'important');
-                    video.style.setProperty('height', 'auto', 'important');
+                    const ratio = video.videoWidth / video.videoHeight;
+                    if (ratio > 0) {
+                        const width = Math.min(this.parent.clientWidth, this.parent.clientHeight * ratio);
+                        video.style.setProperty('width', width + 'px', 'important');
+                        video.style.setProperty('height', (width / ratio) + 'px', 'important');
+                    }
                     video.style.setProperty('max-width', '100%', 'important');
                     video.style.setProperty('max-height', '100%', 'important');
                     video.style.setProperty('inset', 'auto', 'important');
@@ -8890,7 +8894,7 @@ window.addEventListener('resize', () => {
         canvasAlpha: true,
         deferStandbyLoad: true,
         fitMode: 'contain',
-        scale: 1.075
+        scale: 1
     });
 
     function hideViewerFreeze() {
@@ -8942,7 +8946,7 @@ window.addEventListener('resize', () => {
         }
     }
 
-    function drawContainedSource(context, source, width, height, scaleBoost = 1.075) {
+    function drawContainedSource(context, source, width, height, scaleBoost = 1) {
         if (!context || !source) return false;
         const sourceWidth =
             source.videoWidth || source.naturalWidth || source.width;
@@ -9068,6 +9072,11 @@ window.addEventListener('resize', () => {
         const posterURL = motionPosterURL(filename);
 
         incoming.classList.remove('is-active');
+        incoming.style.setProperty('object-fit', 'contain', 'important');
+        incoming.style.setProperty('transform', 'none', 'important');
+        incoming.style.setProperty('width', '100%', 'important');
+        incoming.style.setProperty('height', '100%', 'important');
+        incoming.style.setProperty('inset', '0', 'important');
         incoming.src = posterURL;
 
         try {
