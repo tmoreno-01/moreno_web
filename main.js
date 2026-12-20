@@ -7145,8 +7145,6 @@ window.addEventListener('resize', () => {
         async play() {
             if (!this.source || this.playing) return false;
             this.playing = true;
-            this.shortFrames = [];
-            this.shortClock = null;
             const generation = ++this.generation;
             const active = this.activeVideo;
 
@@ -7190,7 +7188,6 @@ window.addEventListener('resize', () => {
             } else {
                 this.showDirectVideo(this.activeIndex);
             }
-            this.captureShortLoop(active, generation);
             this.startRenderLoop(generation);
 
             if (!this.deferStandbyLoad) {
@@ -7201,8 +7198,6 @@ window.addEventListener('resize', () => {
         }
         pause() {
             this.playing = false;
-            this.shortFrames = [];
-            this.shortClock = null;
             this.generation++;
             cancelAnimationFrame(this.rafId);
             this.crossfade = null;
@@ -7259,7 +7254,6 @@ window.addEventListener('resize', () => {
                 try {
                     const standbyPlay = to.play();
                     if (standbyPlay && typeof standbyPlay.then === 'function') await standbyPlay;
-                    await waitForPaintedFrame(to, 180);
                 } catch (_) {
                     this.crossfadeStarting = false;
                     return;
@@ -7315,41 +7309,13 @@ window.addEventListener('resize', () => {
 
             if (this.deferStandbyLoad) {
                 try {
-                    oldVideo.preload = 'auto';
-                    this.prime(oldIndex, generation);
+                    oldVideo.removeAttribute('src');
+                    oldVideo.preload = 'none';
+                    oldVideo.load();
                 } catch (_) {}
             } else {
                 this.prime(oldIndex, generation);
             }
-        }
-
-        captureShortLoop(video, generation) {
-            if (!this.muted || !video.requestVideoFrameCallback ||
-                !(video.duration > 0 && video.duration <= 1.5) ||
-                video.currentTime > 0.12) return;
-            const frames = [];
-            const scale = Math.min(1, 960 / Math.max(video.videoWidth, video.videoHeight));
-            const w = Math.max(1, Math.round(video.videoWidth * scale));
-            const h = Math.max(1, Math.round(video.videoHeight * scale));
-            const capture = (_, meta) => {
-                if (!this.playing || generation !== this.generation || this.activeVideo !== video || this.shortClock !== null) return;
-                if ((frames.length + 1) * w * h * 4 > 48 * 1024 * 1024) return;
-                if (frames.length && meta.mediaTime <= frames[frames.length - 1].time) return;
-                const frame = document.createElement('canvas');
-                frame.width = w; frame.height = h;
-                try { frame.getContext('2d').drawImage(video, 0, 0, w, h); } catch (_) { return; }
-                frames.push({time: meta.mediaTime, frame});
-                if (video.duration - meta.mediaTime <= 0.055 && frames.length >= 3 && frames[0].time <= 0.08) {
-                    this.shortFrames = frames;
-                    this.shortDuration = video.duration;
-                    this.shortClock = performance.now() - meta.mediaTime * 1000;
-                    this.crossfade = null;
-                    this.videos.forEach(v => v.pause());
-                    return;
-                }
-                video.requestVideoFrameCallback(capture);
-            };
-            video.requestVideoFrameCallback(capture);
         }
 
         startRenderLoop(generation) {
@@ -7358,21 +7324,6 @@ window.addEventListener('resize', () => {
                 if (!this.playing || generation !== this.generation) return;
                 const active = this.activeVideo;
 
-                if (this.shortClock !== null && this.shortFrames && this.shortFrames.length) {
-                    const t = ((now - this.shortClock) / 1000 % this.shortDuration + this.shortDuration) % this.shortDuration;
-                    let selected = this.shortFrames[0];
-                    for (const f of this.shortFrames) { if (f.time > t) break; selected = f; }
-                    const frame = selected.frame;
-                    const size = this.resizeCanvas();
-                    const scale = (this.fitMode === 'contain' ? Math.min(size.width/frame.width,size.height/frame.height) : Math.max(size.width/frame.width,size.height/frame.height)) * this.scale;
-                    const w = frame.width*scale, h = frame.height*scale;
-                    this.ctx.clearRect(0,0,size.width,size.height);
-                    this.ctx.drawImage(frame,(size.width-w)/2,(size.height-h)/2,w,h);
-                    this.lastGoodFrame = true;
-                    this.showCanvas();
-                    this.rafId = requestAnimationFrame(render);
-                    return;
-                }
                 if (this.crossfade) {
                     const from = this.videos[this.crossfade.fromIndex];
                     const to = this.videos[this.crossfade.toIndex];
@@ -7401,10 +7352,10 @@ window.addEventListener('resize', () => {
                     if (Number.isFinite(duration) && duration > 0) {
                         const remaining = duration - active.currentTime;
                         const overlap = this.overlapSeconds(active);
-                        if (remaining <= Math.max(1.2, overlap * 4)) {
+                        if (remaining <= Math.max(0.30, overlap * 4)) {
                             this.prime(1 - this.activeIndex, generation);
                         }
-                        if (remaining <= overlap + Math.min(0.10, duration * 0.04)) {
+                        if (remaining <= overlap + 0.035) {
                             this.beginCrossfade(generation);
                         }
                         if (active.ended || remaining <= -0.01) {
@@ -7856,7 +7807,7 @@ window.addEventListener('resize', () => {
                         const remaining = active.duration - active.currentTime;
                         const overlap = this.overlapSeconds(active);
 
-                        if (remaining <= Math.min(1.2, Math.max(0.12, active.duration * 0.45))) {
+                        if (remaining <= Math.max(0.42, overlap + 0.24)) {
                             const standby = this.ensureStandby();
                             this.prime(standby, generation);
                         }
@@ -7864,7 +7815,7 @@ window.addEventListener('resize', () => {
                         /* Use the same final handoff allowance as fullscreen.
                            Standby preparation still happens earlier above, but
                            the visible crossfade no longer begins prematurely. */
-                        if (remaining <= overlap + Math.min(0.10, active.duration * 0.04) || active.ended) {
+                        if (remaining <= overlap + 0.035 || active.ended) {
                             this.beginCrossfade(generation);
                         }
                     }
