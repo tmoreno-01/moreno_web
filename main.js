@@ -1637,12 +1637,12 @@ function layoutStillImagePage(page) {
     // Every row, including the final row, fills the available width.
     if (page.id === 'page-notes') {
         // Feature the newest spread across two staggered side rows.
-        if (window.innerWidth > 768 && entries.length >= 4) {
+        if (window.innerWidth > 768 && entries.length >= 5) {
             const feature = entries[0];
-            const rows = [[entries[1]], [entries[2], entries[3]]];
+            const rows = [[entries[1], entries[2]], [entries[3], entries[4]]];
             const ratios = rows.map(row => row.reduce((sum,e) => sum + e.ratio,0));
             const factor = 1 / ratios[0] + 1 / ratios[1];
-            const offset = gap - 4 / ratios[0] - (gap + 4) / ratios[1];
+            const offset = gap - (gap + 4) / ratios[0] - (gap + 4) / ratios[1];
             const sideWidth = (containerWidth - gap - feature.ratio * offset - 4) / (1 + feature.ratio * factor);
             const clusterHeight = sideWidth * factor + offset;
             entries.forEach((entry,index) => entry.item.dataset.mediaLayoutOrder = String(index));
@@ -1651,7 +1651,7 @@ function layoutStillImagePage(page) {
                 plan: { rows, sideWidth, clusterHeight, tallWidth: feature.ratio * clusterHeight },
                 gap, type: 'studies', applyRow: applyStudiesRow
             });
-            entries.splice(0,4);
+            entries.splice(0,5);
         }
         const n = entries.length;
         const maxItems = window.innerWidth <= 768 ? 2 : window.innerWidth <= 1024 ? 3 : 5;
