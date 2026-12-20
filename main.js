@@ -1632,6 +1632,30 @@ function layoutStillImagePage(page) {
         };
     });
 
+    // Notes: plan the entire sequence together, with no forced feature breaks.
+    // Every row, including the final row, fills the available width.
+    if (page.id === 'page-notes') {
+        const n = entries.length;
+        const maxItems = window.innerWidth <= 768 ? 2 : window.innerWidth <= 1024 ? 3 : 6;
+        const memo = Array(n + 1);
+        memo[n] = { cost: 0, rows: [] };
+        for (let i = n - 1; i >= 0; i--) {
+            let best = null;
+            for (let k = 1; k <= maxItems && i + k <= n; k++) {
+                const row = entries.slice(i, i + k);
+                const ratio = row.reduce((sum, e) => sum + e.ratio, 0);
+                const h = Math.max(1, containerWidth - gap * (k - 1) - 4) / ratio;
+                const cost = 5 * Math.pow(Math.log(h / targetHeight), 2)
+                    + (k === 1 && n > 1 && window.innerWidth > 768 ? 4 : 0)
+                    + memo[i + k].cost;
+                if (!best || cost < best.cost) best = { cost, rows: [row, ...memo[i + k].rows] };
+            }
+            memo[i] = best;
+        }
+        memo[0].rows.forEach(row => applyStudiesRow(row, containerWidth, gap, targetHeight, true));
+        return;
+    }
+
     /* Extra-tall images are handled by the shared bounded cluster planner below.
        This keeps only a small group beside the portrait and lets the remaining
        studies continue in normal justified rows. */
