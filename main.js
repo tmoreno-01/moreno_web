@@ -9335,8 +9335,16 @@ window.addEventListener('resize', () => {
         const closingSource = viewerSource;
         clearTimeout(viewerCloseTimer);
         livingFullscreen?.cancelRoomTouch?.();
-        if (!livingFullscreen) captureViewerFrame();
+        if (!livingFullscreen && !viewerLooper.nativeLoop) captureViewerFrame();
         viewerLooper.pause();
+        viewerVideos.forEach(video => {
+            video.style.setProperty('visibility', 'hidden', 'important');
+            video.style.setProperty('opacity', '0', 'important');
+        });
+        viewerLooper.hideCanvas();
+        hideViewerFreeze();
+        hideViewerHold();
+        hideViewerSafety(true);
         viewer.classList.remove('active');
         syncLivingArtwork();
         document.body.style.overflow = '';
